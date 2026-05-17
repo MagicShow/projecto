@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, useNavigate, useParams } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useNavigate, useParams, Navigate } from 'react-router-dom'
 import { useState, useEffect, useCallback } from 'react'
 import Sidebar from './components/Sidebar'
 import Board from './components/Board'
@@ -63,17 +63,26 @@ function AppInner() {
           onNewProject={() => setProjectModalOpen(true)}
           onProjectsChange={handleProjectsChange}
         />
-        <main className="main-area">
-          {activeProject ? (
-            <Board
-              project={activeProject}
-              onEditTask={(task) => setTaskModalData({ task })}
-              onProjectsChange={handleProjectsChange}
-            />
-          ) : (
-            <EmptyState onCreateProject={() => setProjectModalOpen(true)} />
-          )}
-        </main>
+        <Routes>
+          <Route path="/project/:projectId" element={
+            activeProject ? (
+              <Board
+                project={activeProject}
+                onEditTask={(task) => setTaskModalData({ task })}
+                onProjectsChange={handleProjectsChange}
+              />
+            ) : (
+              <EmptyState onCreateProject={() => setProjectModalOpen(true)} />
+            )
+          } />
+          <Route path="*" element={
+            activeProject ? (
+              <Navigate to={`/project/${activeProject.id}`} replace />
+            ) : (
+              <EmptyState onCreateProject={() => setProjectModalOpen(true)} />
+            )
+          } />
+        </Routes>
       </div>
 
       {projectModalOpen && (
